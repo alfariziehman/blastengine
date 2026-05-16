@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WA Blast Pro - V2 Mobile Edition</title>
+    <title>WA Blast Pro - Turbo Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,115 +13,111 @@
         .glass-card { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .custom-scroll::-webkit-scrollbar { width: 4px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-        .drop-zone { border: 2px dashed #334155; transition: all 0.3s ease; }
-        .drop-zone.active { border-color: #10b981; background: rgba(16, 185, 129, 0.05); }
-        .status-pulse { animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.1); } }
-        /* Optimized for mobile touch targets */
-        button, input, textarea { font-size: 16px !important; } 
+        .status-pulse { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.8; filter: brightness(1.5); } }
+        .active-row { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.1) !important; }
     </style>
 </head>
-<body class="min-h-screen pb-20 md:p-8">
+<body class="min-h-screen pb-24 md:p-8">
 
     <div class="max-w-6xl mx-auto p-4">
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <header class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
                 <div class="p-3 bg-emerald-500/20 rounded-2xl">
-                    <i class="fa-brands fa-whatsapp text-2xl md:text-3xl text-emerald-400"></i>
+                    <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-white">WA-Blast <span class="text-emerald-400">Pro</span></h1>
-                    <p class="text-slate-400 text-[10px] md:text-xs uppercase font-bold tracking-widest">Mobile & Vercel Optimized</p>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">WA-Blast <span class="text-emerald-400">Turbo</span></h1>
+                    <p class="text-slate-400 text-[9px] uppercase font-bold tracking-widest">Auto-Sequential Engine</p>
                 </div>
             </div>
-            <div id="system-status" class="hidden md:flex items-center gap-4 bg-slate-900/50 p-2 pl-4 rounded-2xl border border-slate-800">
-                <div class="flex flex-col items-end">
-                    <span id="status-text" class="text-xs font-semibold text-slate-300">System Ready</span>
-                </div>
-                <div id="status-dot" class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center">
-                    <div class="w-2.5 h-2.5 rounded-full bg-slate-600"></div>
-                </div>
-            </div>
+            <button onclick="resetApp()" class="text-slate-500 hover:text-white transition-colors text-xs font-bold uppercase">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+            </button>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Setup Column -->
+            <!-- Left: Controls -->
             <div class="lg:col-span-5 space-y-6">
-                <!-- Step 1: File Upload -->
+                <!-- Data Card -->
                 <div class="glass-card p-5 rounded-3xl">
-                    <h2 class="text-sm font-bold mb-4 flex items-center gap-2 text-slate-400 uppercase tracking-widest">
+                    <h2 class="text-[10px] font-bold mb-4 text-slate-500 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-5 h-5 bg-emerald-500 text-slate-900 rounded-md flex items-center justify-center text-[10px]">1</span>
-                        Data Excel
+                        Daftar Penerima
                     </h2>
                     
-                    <div id="drop-zone" class="drop-zone rounded-2xl p-6 text-center cursor-pointer mb-2">
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-800 rounded-2xl p-8 text-center cursor-pointer hover:border-emerald-500/50 transition-all mb-2" onclick="document.getElementById('file-input').click()">
                         <input type="file" id="file-input" class="hidden" accept=".xlsx, .xls, .csv">
-                        <i class="fa-solid fa-file-csv text-3xl text-slate-600 mb-2"></i>
-                        <p class="text-xs text-slate-300">Tap untuk Upload Excel/CSV</p>
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-700 mb-2"></i>
+                        <p class="text-xs text-slate-400">Upload file Excel/CSV</p>
                     </div>
 
-                    <div id="file-info" class="hidden bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-center justify-between">
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                            <div class="truncate">
-                                <p id="file-name" class="text-[11px] font-bold text-emerald-100 truncate">data.xlsx</p>
-                                <p id="file-rows" class="text-[9px] text-emerald-400">0 baris</p>
+                    <div id="file-info" class="hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-circle-check text-emerald-400 text-xl"></i>
+                            <div>
+                                <p id="file-name" class="text-xs font-bold text-white truncate max-w-[150px]">data.xlsx</p>
+                                <p id="file-rows" class="text-[10px] text-emerald-500 font-bold">0 Kontak</p>
                             </div>
                         </div>
-                        <button onclick="clearFile()" class="p-2 text-slate-500"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        <button onclick="clearFile()" class="p-2 text-slate-600 hover:text-red-400"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
 
-                <!-- Step 2: Message & Delay -->
+                <!-- Message Card -->
                 <div class="glass-card p-5 rounded-3xl">
-                    <h2 class="text-sm font-bold mb-4 flex items-center gap-2 text-slate-400 uppercase tracking-widest">
+                    <h2 class="text-[10px] font-bold mb-4 text-slate-500 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-5 h-5 bg-emerald-500 text-slate-900 rounded-md flex items-center justify-center text-[10px]">2</span>
-                        Konfigurasi
+                        Konfigurasi Pesan
                     </h2>
-                    
                     <div class="space-y-4">
-                        <textarea id="message-template" rows="4" 
-                            class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"
-                            placeholder="Halo {nama}, ada info menarik..."></textarea>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-slate-950/50 p-3 rounded-2xl border border-slate-800">
-                                <label class="block text-[9px] font-bold text-slate-500 mb-1 uppercase tracking-widest">Jeda (Detik)</label>
-                                <input type="number" id="delay-input" value="8" min="1"
-                                    class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 text-white font-bold">
-                            </div>
-                            <button id="start-btn" onclick="startEngine()" disabled
-                                class="w-full bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-slate-950 font-black text-xs rounded-2xl transition-all shadow-lg shadow-emerald-500/10 uppercase tracking-tighter">
-                                <i class="fa-solid fa-bolt mr-1"></i> Mulai
+                        <textarea id="message-template" rows="5" 
+                            class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all placeholder:text-slate-700"
+                            placeholder="Halo {nama}, ini adalah pesan otomatis..."></textarea>
+                        
+                        <div class="flex flex-col gap-2">
+                            <button id="start-btn" onclick="startBlast()" disabled
+                                class="w-full bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-slate-950 font-black py-4 rounded-2xl transition-all shadow-xl shadow-emerald-500/10 uppercase text-sm">
+                                <i class="fa-solid fa-bolt-lightning mr-2"></i> Mulai Blast Sekarang
                             </button>
+                            <p class="text-[9px] text-center text-slate-500 px-4">
+                                *Setelah klik, sistem akan membuka WA. Setelah kirim, <b>kembali ke aplikasi</b> untuk nomor selanjutnya secara otomatis.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Monitor Column -->
+            <!-- Right: Monitor -->
             <div class="lg:col-span-7">
-                <div class="glass-card rounded-3xl flex flex-col h-[450px] md:h-[600px] overflow-hidden shadow-2xl">
-                    <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/30">
-                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Live Monitor</h2>
-                        <span id="processed-count" class="text-xs font-bold text-emerald-400">0 / 0</span>
+                <div class="glass-card rounded-3xl flex flex-col h-[500px] lg:h-[650px] overflow-hidden shadow-2xl relative">
+                    <div class="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/30">
+                        <div>
+                            <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">Monitor Progress</h2>
+                        </div>
+                        <span id="progress-text" class="text-xs font-black text-emerald-400">0 / 0</span>
                     </div>
 
-                    <div id="monitor-list" class="flex-1 overflow-y-auto p-4 space-y-2 custom-scroll">
-                        <div id="empty-state" class="h-full flex flex-col items-center justify-center text-slate-600 text-center">
-                            <i class="fa-solid fa-inbox text-3xl mb-2 opacity-20"></i>
-                            <p class="text-xs font-medium">Antrean Kosong</p>
+                    <div id="monitor-list" class="flex-1 overflow-y-auto p-4 space-y-2 custom-scroll bg-slate-950/20">
+                        <div id="empty-state" class="h-full flex flex-col items-center justify-center text-slate-700 opacity-50">
+                            <i class="fa-solid fa-layer-group text-4xl mb-3"></i>
+                            <p class="text-xs font-bold">Belum ada data</p>
                         </div>
                     </div>
 
-                    <!-- Mobile Floating Progress -->
-                    <div class="p-4 bg-slate-950 border-t border-slate-800">
+                    <!-- Floating Action for Mobile Resume -->
+                    <div id="resume-trigger" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 w-full px-8 animate-bounce">
+                        <button onclick="executeCurrent()" class="w-full bg-white text-black font-black py-4 rounded-2xl shadow-2xl text-xs uppercase tracking-widest flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Lanjutkan Nomor Berikutnya
+                        </button>
+                    </div>
+
+                    <div class="p-5 bg-slate-950 border-t border-slate-800">
                         <div class="flex justify-between items-center mb-2">
-                            <span id="current-task" class="text-[9px] text-slate-500 uppercase font-bold tracking-tighter truncate max-w-[70%] italic">Idle</span>
-                            <span id="progress-percent" class="text-sm font-black text-emerald-400">0%</span>
+                            <span id="status-label" class="text-[10px] font-black uppercase text-slate-500 tracking-tighter">System Idle</span>
+                            <span id="percent-label" class="text-sm font-black text-white">0%</span>
                         </div>
-                        <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
                             <div id="progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-500"></div>
                         </div>
                     </div>
@@ -130,199 +126,210 @@
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-6 left-4 right-4 md:left-1/2 md:-translate-x-1/2 translate-y-32 opacity-0 transition-all duration-500 z-50">
-        <div class="bg-slate-800 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700">
-            <div id="toast-icon" class="w-8 h-8 rounded-xl flex items-center justify-center bg-emerald-500 text-slate-900">
-                <i class="fa-solid fa-info"></i>
+    <!-- Notification -->
+    <div id="toast" class="fixed bottom-6 left-6 right-6 md:left-1/2 md:-translate-x-1/2 translate-y-32 opacity-0 transition-all duration-500 z-50">
+        <div class="bg-white text-black p-4 rounded-2xl shadow-2xl flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-black">
+                <i class="fa-solid fa-bell"></i>
             </div>
             <p id="toast-text" class="text-xs font-bold"></p>
         </div>
     </div>
 
     <script>
-        let rawData = [];
+        let contacts = [];
         let isRunning = false;
         let currentIndex = 0;
 
         const fileInput = document.getElementById('file-input');
-        const dropZone = document.getElementById('drop-zone');
         const monitorList = document.getElementById('monitor-list');
-        const emptyState = document.getElementById('empty-state');
         const startBtn = document.getElementById('start-btn');
         const progressBar = document.getElementById('progress-bar');
-        const progressPercent = document.getElementById('progress-percent');
-        const processedCount = document.getElementById('processed-count');
-        const currentTaskText = document.getElementById('current-task');
+        const percentLabel = document.getElementById('percent-label');
+        const progressText = document.getElementById('progress-text');
+        const statusLabel = document.getElementById('status-label');
+        const resumeTrigger = document.getElementById('resume-trigger');
 
-        dropZone.onclick = () => fileInput.click();
-        fileInput.onchange = (e) => handleFile(e.target.files[0]);
-
-        function handleFile(file) {
+        // Handle File Upload
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
-            reader.onload = (e) => {
-                const data = new Uint8Array(e.target.result);
+            reader.onload = (event) => {
+                const data = new Uint8Array(event.target.result);
                 const workbook = XLSX.read(data, { type: 'array' });
-                const firstSheet = workbook.SheetNames[0];
-                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet]);
+                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
                 
-                if (jsonData.length > 0) processData(jsonData, file.name);
-                else notify("File tidak valid!", "error");
+                if (jsonData.length > 0) processContacts(jsonData, file.name);
             };
             reader.readAsArrayBuffer(file);
-        }
+        };
 
-        function processData(data, name) {
+        function processContacts(data, filename) {
             const keys = Object.keys(data[0]);
             const nameKey = keys.find(k => /nama|name/i.test(k)) || keys[0];
             const phoneKey = keys.find(k => /no|telp|phone|wa/i.test(k)) || keys[1];
 
-            rawData = data.map((row, idx) => {
+            contacts = data.map((row, idx) => {
                 let phone = String(row[phoneKey] || '').replace(/[^0-9]/g, '');
-                // Android/Mobile Correction
+                // Normalisasi Nomor (PENTING!)
                 if (phone.startsWith('0')) phone = '62' + phone.substring(1);
                 else if (phone.startsWith('8')) phone = '62' + phone;
-
+                
                 return {
                     id: idx,
-                    nama: row[nameKey] || 'Pelanggan',
+                    nama: row[nameKey] || 'Customer',
                     nomor: phone,
                     status: 'pending'
                 };
-            }).filter(item => item.nomor.length >= 10);
+            }).filter(c => c.nomor.length >= 10);
 
-            if (rawData.length === 0) {
-                notify("Nomor tidak ditemukan!", "error");
-                return;
-            }
-
-            document.getElementById('file-name').innerText = name;
-            document.getElementById('file-rows').innerText = `${rawData.length} Kontak`;
+            document.getElementById('file-name').innerText = filename;
+            document.getElementById('file-rows').innerText = `${contacts.length} Kontak Terdeteksi`;
             document.getElementById('file-info').classList.remove('hidden');
-            dropZone.classList.add('hidden');
+            document.getElementById('drop-zone').classList.add('hidden');
             startBtn.disabled = false;
             
-            renderMonitor();
-            notify(`${rawData.length} data dimuat!`, "success");
+            renderList();
+            notify(`${contacts.length} kontak siap diblast!`);
         }
 
-        function renderMonitor() {
-            if (rawData.length === 0) {
-                monitorList.innerHTML = '';
-                monitorList.appendChild(emptyState);
-                return;
-            }
-            emptyState.remove();
-            monitorList.innerHTML = rawData.map(item => `
-                <div id="item-${item.id}" class="flex items-center justify-between p-3 rounded-xl border ${getStatusBorder(item.status)} bg-slate-900/50 transition-all">
+        function renderList() {
+            if (contacts.length === 0) return;
+            document.getElementById('empty-state').classList.add('hidden');
+            monitorList.innerHTML = contacts.map(c => `
+                <div id="row-${c.id}" class="flex items-center justify-between p-4 rounded-2xl border border-slate-800 bg-slate-900/40 transition-all">
                     <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="text-[10px] font-bold text-slate-600">${item.id + 1}</div>
+                        <span class="text-[10px] font-bold text-slate-600">${c.id + 1}</span>
                         <div class="truncate">
-                            <p class="text-[11px] font-bold text-white truncate">${item.nama}</p>
-                            <p class="text-[9px] text-slate-500 font-mono">${item.nomor}</p>
+                            <p class="text-xs font-bold text-white">${c.nama}</p>
+                            <p class="text-[10px] text-slate-500 font-mono">${c.nomor}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-[8px] uppercase font-black ${getStatusColor(item.status)}">${item.status}</span>
-                        ${getStatusIcon(item.status)}
+                        <span class="text-[8px] uppercase font-black ${getStatusColor(c.status)}">${c.status}</span>
+                        <div id="icon-${c.id}">${getStatusIcon(c.status)}</div>
                     </div>
                 </div>
             `).join('');
-            processedCount.innerText = `${rawData.filter(i => i.status === 'sent').length} / ${rawData.length}`;
+            updateProgressUI();
         }
 
-        function getStatusBorder(s) {
-            return s === 'processing' ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-800';
-        }
         function getStatusColor(s) {
             return s === 'processing' ? 'text-emerald-400' : s === 'sent' ? 'text-slate-500' : 'text-slate-700';
         }
+
         function getStatusIcon(s) {
-            if (s === 'processing') return '<i class="fa-solid fa-circle-notch fa-spin text-emerald-400 text-[10px]"></i>';
-            if (s === 'sent') return '<i class="fa-solid fa-check text-emerald-500 text-[10px]"></i>';
-            return '<i class="fa-solid fa-clock text-slate-800 text-[10px]"></i>';
+            if (s === 'processing') return '<i class="fa-solid fa-spinner fa-spin text-emerald-400"></i>';
+            if (s === 'sent') return '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+            return '<i class="fa-solid fa-clock text-slate-800"></i>';
         }
 
-        async function startEngine() {
-            if (isRunning) return;
-            const template = document.getElementById('message-template').value;
-            if (!template) { notify("Tulis pesan dulu!", "error"); return; }
+        function updateProgressUI() {
+            const sent = contacts.filter(c => c.status === 'sent').length;
+            const p = Math.round((sent / contacts.length) * 100);
+            progressBar.style.width = `${p}%`;
+            percentLabel.innerText = `${p}%`;
+            progressText.innerText = `${sent} / ${contacts.length}`;
+        }
 
+        // --- CORE ENGINE TURBO ---
+
+        function startBlast() {
+            if (!document.getElementById('message-template').value) {
+                notify("Pesan tidak boleh kosong!");
+                return;
+            }
             isRunning = true;
             currentIndex = 0;
             startBtn.disabled = true;
             document.getElementById('message-template').disabled = true;
+            statusLabel.innerText = "Blast Running...";
+            statusLabel.classList.add('text-emerald-400', 'status-pulse');
             
-            // Notification for Android Popups
-            notify("Pastikan Pop-up diizinkan di browser HP!", "success");
-            
-            executeNext();
+            executeCurrent();
         }
 
-        function executeNext() {
-            if (currentIndex >= rawData.length) {
-                finishEngine();
+        function executeCurrent() {
+            if (currentIndex >= contacts.length) {
+                finishBlast();
                 return;
             }
 
-            const item = rawData[currentIndex];
+            const item = contacts[currentIndex];
             item.status = 'processing';
-            renderMonitor();
-            scrollToItem(item.id);
+            renderList();
             
-            const delay = document.getElementById('delay-input').value * 1000;
-            currentTaskText.innerText = `Mengirim: ${item.nama}`;
+            // Scroll to active row
+            const el = document.getElementById(`row-${item.id}`);
+            el.classList.add('active-row');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-            let message = document.getElementById('message-template').value;
-            message = message.replace(/{nama}/gi, item.nama);
+            let msg = document.getElementById('message-template').value;
+            msg = msg.replace(/{nama}/gi, item.nama);
             
-            // Format for Mobile App Intent
-            const waUrl = `https://wa.me/${item.nomor}?text=${encodeURIComponent(message)}`;
+            const waUrl = `https://wa.me/${item.nomor}?text=${encodeURIComponent(msg)}`;
             
-            // Execute
+            // Open WA
             window.open(waUrl, '_blank');
 
+            // Hide the resume button if it was showing
+            resumeTrigger.classList.add('hidden');
+
+            // Mark as sent after a brief moment
             setTimeout(() => {
                 item.status = 'sent';
                 currentIndex++;
-                updateProgress();
-                renderMonitor();
-                if (isRunning) executeNext();
-            }, delay);
+                updateProgressUI();
+                renderList();
+                
+                if (isRunning) {
+                    // Tampilkan pemicu manual jika loop otomatis terhenti di Android
+                    resumeTrigger.classList.remove('hidden');
+                }
+            }, 1000);
         }
 
-        function updateProgress() {
-            const p = Math.round((currentIndex / rawData.length) * 100);
-            progressBar.style.width = `${p}%`;
-            progressPercent.innerText = `${p}%`;
-        }
+        // --- DETEKSI KEMBALI DARI WA ---
+        // Logika paling krusial: Ketika user kembali ke tab ini, langsung buka nomor selanjutnya
+        window.addEventListener('focus', () => {
+            if (isRunning && currentIndex < contacts.length) {
+                // Beri jeda 1 detik agar browser stabil saat kembali fokus
+                setTimeout(() => {
+                    if (isRunning) executeCurrent();
+                }, 1000);
+            }
+        });
 
-        function finishEngine() {
+        function finishBlast() {
             isRunning = false;
             startBtn.disabled = false;
             document.getElementById('message-template').disabled = false;
-            currentTaskText.innerText = "Selesai!";
-            notify("Berhasil diselesaikan!", "success");
+            statusLabel.innerText = "Semua Selesai!";
+            statusLabel.classList.remove('status-pulse');
+            notify("Blast selesai diproses!");
         }
 
-        function scrollToItem(id) {
-            const el = document.getElementById(`item-${id}`);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        function resetApp() {
+            if(confirm("Hapus semua data dan progres?")) location.reload();
         }
 
         function clearFile() {
-            rawData = [];
+            contacts = [];
             document.getElementById('file-info').classList.add('hidden');
-            dropZone.classList.remove('hidden');
+            document.getElementById('drop-zone').classList.remove('hidden');
             startBtn.disabled = true;
-            renderMonitor();
+            monitorList.innerHTML = '';
+            document.getElementById('empty-state').classList.remove('hidden');
+            updateProgressUI();
         }
 
-        function notify(msg, type) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').innerText = msg;
-            toast.classList.remove('translate-y-32', 'opacity-0');
-            setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
+        function notify(text) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = text;
+            t.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-32', 'opacity-0'), 3000);
         }
     </script>
 </body>
